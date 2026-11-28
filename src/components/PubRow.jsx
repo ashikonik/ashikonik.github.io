@@ -1,10 +1,7 @@
 /**
  * One publication row, used on both the Publications page and the Home preview.
- * Differences captured as props:
- *  - `compact`: strips the leading year prefix from the conference string
- *    ("2026 5th International ..." -> "5th International ...").
- *  - `compact` also hides the explicit DOI block — the Publications page is
- *    the recruiter-facing one, the DOI link belongs there.
+ * - `compact`: uses `shortConference` (without leading year duplication) and
+ *   keeps the right rail concise while full DOI stays on /publications.
  */
 export default function PubRow({ pub, compact = false }) {
   const venueCode = pub.conference?.includes("DCOSS")
@@ -16,7 +13,7 @@ export default function PubRow({ pub, compact = false }) {
         : "IEEE";
 
   const conferenceLabel = compact
-    ? pub.conference.replace(/^\d+\w+\s+/, "")
+    ? pub.shortConference || pub.conference
     : pub.conference;
 
   return (
@@ -28,11 +25,7 @@ export default function PubRow({ pub, compact = false }) {
       <div>
         <p className="pub-title">
           {pub.link ? (
-            <a
-              href={pub.link}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
+            <a href={pub.link} target="_blank" rel="noopener noreferrer">
               {pub.title}
             </a>
           ) : (

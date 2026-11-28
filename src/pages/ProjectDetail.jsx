@@ -15,7 +15,9 @@ export default function ProjectDetail() {
         <p className="not-found-note">
           Maybe it never did, maybe it just grew up and got a real README.
         </p>
-        <Link to="/projects">← Back to all projects</Link>
+        <Link to="/projects" className="hero-link hero-link-primary">
+          ← Back to all projects
+        </Link>
       </div>
     );
   }
@@ -62,16 +64,43 @@ export default function ProjectDetail() {
         </div>
       </div>
 
-      {project.github && (
+      {(project.live || project.paper || project.github || project.repoNote) && (
         <div className="project-detail-links">
-          <a
-            href={project.github}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="project-detail-link"
-          >
-            View on GitHub →
-          </a>
+          {project.live && (
+            <a
+              href={project.live}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="project-detail-link project-detail-link-primary"
+            >
+              Live Demo ↗
+            </a>
+          )}
+          {project.paper && (
+            <a
+              href={project.paper}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="project-detail-link project-detail-link-primary"
+            >
+              Read Paper on IEEE ↗
+            </a>
+          )}
+          {project.github && (
+            <a
+              href={project.github}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="project-detail-link"
+            >
+              View on GitHub →
+            </a>
+          )}
+          {!project.github && project.repoNote && (
+            <span className="project-detail-note">
+              {project.repoNote} · source available upon request
+            </span>
+          )}
         </div>
       )}
     </article>

@@ -1,23 +1,36 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
+import { profile } from "../data";
 
 export default function Nav() {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [dropdownOpen, setDropdownOpen] = useState(false);
+  const dropdownRef = useRef(null);
   const location = useLocation();
 
   useEffect(() => {
     setMobileOpen(false);
+    setDropdownOpen(false);
   }, [location]);
 
-  // Escape closes the mobile menu so keyboard users aren't trapped inside it.
+  // Escape closes whichever menu is open so keyboard users are never trapped.
   useEffect(() => {
-    if (!mobileOpen) return;
+    if (!mobileOpen && !dropdownOpen) return;
     const onKey = (e) => {
-      if (e.key === "Escape") setMobileOpen(false);
+      if (e.key === "Escape") {
+        setMobileOpen(false);
+        setDropdownOpen(false);
+      }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [mobileOpen]);
+  }, [mobileOpen, dropdownOpen]);
+
+  const handleDropdownBlur = (e) => {
+    if (dropdownRef.current && !dropdownRef.current.contains(e.relatedTarget)) {
+      setDropdownOpen(false);
+    }
+  };
 
   const isProjectsActive = location.pathname.startsWith("/projects");
 
@@ -26,7 +39,7 @@ export default function Nav() {
       <nav className="nav" aria-label="Main navigation">
         <div className="nav-inner">
           <Link to="/" className="nav-logo">
-            Ashik-Uz-Zaman
+            {profile.shortName}
           </Link>
 
           <ul className="nav-links">
@@ -41,23 +54,30 @@ export default function Nav() {
                 Home
               </NavLink>
             </li>
-            <li className="nav-dropdown">
+            <li
+              ref={dropdownRef}
+              className={`nav-dropdown${dropdownOpen ? " open" : ""}`}
+              onMouseEnter={() => setDropdownOpen(true)}
+              onMouseLeave={() => setDropdownOpen(false)}
+              onFocus={() => setDropdownOpen(true)}
+              onBlur={handleDropdownBlur}
+            >
               <NavLink
                 to="/projects"
                 className={`nav-link${isProjectsActive ? " active" : ""}`}
                 aria-haspopup="true"
-                aria-expanded={isProjectsActive ? "true" : "false"}
+                aria-expanded={dropdownOpen}
               >
                 Projects ▾
               </NavLink>
-              <div className="nav-dropdown-menu" role="menu">
-                <Link to="/projects?category=research" className="nav-dropdown-item" role="menuitem">
+              <div className="nav-dropdown-menu">
+                <Link to="/projects?category=research" className="nav-dropdown-item">
                   Research
                 </Link>
-                <Link to="/projects?category=software" className="nav-dropdown-item" role="menuitem">
+                <Link to="/projects?category=software" className="nav-dropdown-item">
                   Software
                 </Link>
-                <Link to="/projects" className="nav-dropdown-item" role="menuitem">
+                <Link to="/projects" className="nav-dropdown-item">
                   All Projects
                 </Link>
               </div>
@@ -95,6 +115,7 @@ export default function Nav() {
           </ul>
 
           <button
+            type="button"
             className={`nav-hamburger${mobileOpen ? " open" : ""}`}
             onClick={() => setMobileOpen((v) => !v)}
             aria-label={mobileOpen ? "Close menu" : "Open menu"}

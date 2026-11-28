@@ -7,6 +7,7 @@ import {
   education,
   experience,
   skills,
+  certifications,
   activities,
   interests,
 } from "../data";
@@ -17,11 +18,15 @@ import useDocumentTitle from "../components/useDocumentTitle";
 
 const STAGGER = ["hero-greeting", "hero-name", "hero-signoff", "hero-tagline"];
 
-// The three most recent papers, newest year first. Mirrors the order used on
-// /publications so the preview and the full list agree.
 const recentPublications = [...publications]
-  .sort((a, b) => Number(b.date) - Number(a.date))
+  .sort(
+    (a, b) =>
+      (b.publishedOrder || Number(b.date)) - (a.publishedOrder || Number(a.date))
+  )
   .slice(0, 3);
+
+const visibleExperience = experience.filter((item) => !item.hidden);
+const featuredProjects = projects.filter((p) => p.featured);
 
 export default function Home() {
   useDocumentTitle();
@@ -43,7 +48,6 @@ export default function Home() {
     };
   }, []);
 
-  const featured = projects.slice(0, 4);
   const researchProjects = projects.filter((p) => p.category === "research");
 
   return (
@@ -68,7 +72,7 @@ export default function Home() {
             >
               <span>
                 <strong>Now</strong> · Researching context-aware IoT transport
-                · Open to research &amp; software collaborations
+                &amp; building open-source AI/MCP tools
               </span>
             </div>
 
@@ -76,9 +80,9 @@ export default function Home() {
               <span>
                 <strong>CGPA</strong> {profile.cgpa}
               </span>
-              <span className="hero-meta-dot" />
+              <span className="hero-meta-dot" aria-hidden="true" />
               <span>{profile.expectedGraduation} · Expected</span>
-              <span className="hero-meta-dot" />
+              <span className="hero-meta-dot" aria-hidden="true" />
               <span>{publications.length} IEEE conference papers</span>
             </div>
 
@@ -115,6 +119,14 @@ export default function Home() {
               >
                 ORCID
               </a>
+              <a
+                href={profile.links.credly}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hero-link"
+              >
+                Credly
+              </a>
               <Link to="/resume" className="hero-link hero-link-primary">
                 View Résumé →
               </Link>
@@ -141,11 +153,11 @@ export default function Home() {
       {/* Everything below the hero reveals on scroll. */}
 
       <Reveal as="section" className="section">
-        <p className="section-label">Experience</p>
+        <h2 className="section-label">Experience</h2>
         <div className="section-divider" />
         <div className="timeline">
-          {experience.map((item, i) => (
-            <div className="timeline-item" key={i}>
+          {visibleExperience.map((item) => (
+            <div className="timeline-item" key={`${item.role}-${item.org}`}>
               <p className="timeline-role">{item.role}</p>
               <p className="timeline-org">
                 {item.org}
@@ -163,11 +175,11 @@ export default function Home() {
       </Reveal>
 
       <Reveal as="section" className="section">
-        <p className="section-label">Education</p>
+        <h2 className="section-label">Education</h2>
         <div className="section-divider" />
         <div className="edu-grid">
-          {education.map((edu, i) => (
-            <div className="edu-card" key={i}>
+          {education.map((edu) => (
+            <div className="edu-card" key={edu.institution}>
               <p className="edu-institution">{edu.institution}</p>
               <p className="edu-credential">{edu.credential}</p>
               <p className="edu-score">{edu.score}</p>
@@ -178,7 +190,7 @@ export default function Home() {
       </Reveal>
 
       <Reveal as="section" className="section">
-        <p className="section-label">Skills</p>
+        <h2 className="section-label">Skills</h2>
         <div className="section-divider" />
         <div className="skills-grid">
           {Object.entries(skills).map(([category, items]) => (
@@ -197,11 +209,38 @@ export default function Home() {
       </Reveal>
 
       <Reveal as="section" className="section">
-        <p className="section-label">Activities &amp; Interests</p>
+        <h2 className="section-label">Certifications</h2>
+        <div className="section-divider" />
+        <div className="cert-grid">
+          {certifications.map((cert) => (
+            <div className="cert-card" key={cert.title}>
+              <p className="cert-issuer">{cert.issuer}</p>
+              <p className="cert-title">{cert.title}</p>
+              <p className="cert-meta">
+                Issued {cert.issued}
+                {cert.credentialId ? ` · ID: ${cert.credentialId}` : ""}
+                {cert.detail ? ` · ${cert.detail}` : ""}
+              </p>
+            </div>
+          ))}
+        </div>
+        <p className="section-more">
+          <a
+            href={profile.links.credly}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            View all badges &amp; verified credentials on Credly →
+          </a>
+        </p>
+      </Reveal>
+
+      <Reveal as="section" className="section">
+        <h2 className="section-label">Activities &amp; Interests</h2>
         <div className="section-divider" />
         <div className="timeline">
-          {activities.map((item, i) => (
-            <div className="timeline-item" key={i}>
+          {activities.map((item) => (
+            <div className="timeline-item" key={`${item.role}-${item.org}`}>
               <p className="timeline-role">
                 {item.role} — {item.org}
               </p>
@@ -214,12 +253,15 @@ export default function Home() {
             </div>
           ))}
         </div>
-        <div className="interests-chips">
-          {interests.map((i) => (
-            <span className="tech-tag" key={i}>
-              {i}
-            </span>
-          ))}
+        <div className="interests-block">
+          <p className="interests-subhead">Research &amp; Focus Areas</p>
+          <div className="interests-chips">
+            {interests.map((item) => (
+              <span className="tech-tag" key={item}>
+                {item}
+              </span>
+            ))}
+          </div>
         </div>
       </Reveal>
 
@@ -227,7 +269,7 @@ export default function Home() {
         <p className="section-label">Projects</p>
         <h2 className="section-title">Featured Work</h2>
         <div className="project-grid">
-          {featured.map((project) => (
+          {featuredProjects.map((project) => (
             <ProjectCard key={project.slug} project={project} maxTags={4} />
           ))}
         </div>
@@ -245,12 +287,11 @@ export default function Home() {
           {publications.length} IEEE Conference Papers
         </h2>
         <p className="section-subtitle">
-          All accepted and published across 3 IEEE venues (DCOSS-IoT, ICCIT,
-          QPAIN)
+          Published across 3 IEEE venues (DCOSS-IoT, QPAIN, ICCIT)
         </p>
         <div className="pub-list">
-          {recentPublications.map((pub, i) => (
-            <PubRow pub={pub} key={i} compact />
+          {recentPublications.map((pub) => (
+            <PubRow pub={pub} key={pub.doi || pub.title} compact />
           ))}
         </div>
         {publications.length > 3 && (

@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 
-const SUFFIX = "Md. Ashik-Uz-Zaman";
+const SUFFIX = "Md Ashik Uz Zaman";
 
 /**
  * Set a per-route document title so each page is distinguishable in browser
@@ -9,6 +9,8 @@ const SUFFIX = "Md. Ashik-Uz-Zaman";
  */
 export default function useDocumentTitle(title) {
   useEffect(() => {
-    document.title = title ? `${title} · ${SUFFIX}` : `${SUFFIX} — CS Researcher & Developer · Dhaka`;
+    document.title = title
+      ? `${title} · ${SUFFIX}`
+      : `${SUFFIX} — CS Researcher & Developer · Dhaka`;
   }, [title]);
 }

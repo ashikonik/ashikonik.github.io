@@ -3,9 +3,11 @@ import PubRow from "../components/PubRow";
 import Reveal from "../components/Reveal";
 import useDocumentTitle from "../components/useDocumentTitle";
 
-// Newest first by year. Ties (same year) keep their authored order in data.js
-// (Array#sort is stable), which groups each year's venues together.
-const sorted = [...publications].sort((a, b) => Number(b.date) - Number(a.date));
+// Newest first by publication date (YYYYMM); falls back to year.
+const sorted = [...publications].sort(
+  (a, b) =>
+    (b.publishedOrder || Number(b.date)) - (a.publishedOrder || Number(a.date))
+);
 
 export default function Publications() {
   useDocumentTitle("Publications");
@@ -18,14 +20,13 @@ export default function Publications() {
           {publications.length} IEEE Conference Papers
         </h1>
         <p className="section-subtitle">
-          All accepted and published across 3 IEEE venues (DCOSS-IoT, ICCIT,
-          QPAIN)
+          Published across 3 IEEE venues (DCOSS-IoT, QPAIN, ICCIT)
         </p>
       </Reveal>
 
-      <Reveal delay={120} className="pub-list-wrap">
-        {sorted.map((pub, i) => (
-          <PubRow pub={pub} key={i} />
+      <Reveal delay={120} className="pub-list">
+        {sorted.map((pub) => (
+          <PubRow pub={pub} key={pub.doi || pub.title} />
         ))}
       </Reveal>
     </>

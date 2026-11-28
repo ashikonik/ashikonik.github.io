@@ -13,14 +13,25 @@ const Resume = lazy(() => import("./pages/Resume"));
 const Contact = lazy(() => import("./pages/Contact"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 
+function isSafeRedirectPath(path) {
+  return (
+    typeof path === "string" &&
+    path.startsWith("/") &&
+    !path.startsWith("//") &&
+    !path.startsWith("/\\")
+  );
+}
+
 export default function App() {
   const navigate = useNavigate();
 
   useEffect(() => {
     const redirect = sessionStorage.getItem("redirect");
-    if (redirect && redirect !== "/") {
+    if (redirect) {
       sessionStorage.removeItem("redirect");
-      navigate(redirect);
+      if (redirect !== "/" && isSafeRedirectPath(redirect)) {
+        navigate(redirect, { replace: true });
+      }
     }
   }, [navigate]);
 
