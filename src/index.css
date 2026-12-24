@@ -1978,7 +1978,7 @@ main.page:focus {
   }
 }
 
-/* ===== NEKO SPRITE (oneko.js, MIT License) ===== */
+/* ===== NEKO SPRITE & COMPANION (oneko.js, MIT License) ===== */
 .neko-sprite {
   display: inline-block;
   width: 32px;
@@ -1989,6 +1989,65 @@ main.page:focus {
   image-rendering: pixelated;
   image-rendering: crisp-edges;
   flex-shrink: 0;
+}
+
+.neko-companion {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 32px;
+  height: 32px;
+  background-repeat: no-repeat;
+  background-size: 256px 128px;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  pointer-events: none;
+  z-index: calc(var(--z-nav) + 10);
+  transition: transform 100ms linear;
+  will-change: transform;
+}
+.neko-companion.is-reduced {
+  transition: none;
+}
+.neko-companion.is-celebrating {
+  filter: drop-shadow(0 -2px 0 rgba(42, 157, 143, 0.35));
+}
+
+.neko-toggle {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  width: 34px;
+  height: 34px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg-card);
+  color: var(--copper-text);
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  box-shadow: var(--shadow-sm);
+  cursor: pointer;
+  z-index: calc(var(--z-nav) + 20);
+  transition:
+    border-color var(--duration-snappy) var(--ease-out),
+    color var(--duration-snappy) var(--ease-out),
+    transform var(--duration-snappy) var(--ease-out);
+}
+.neko-toggle:hover {
+  border-color: var(--teal);
+  color: var(--teal-dark);
+  transform: translateY(-1px);
+}
+.neko-toggle.is-off {
+  color: var(--slate-light);
+}
+
+@media (max-width: 640px), (pointer: coarse) {
+  .neko-companion,
+  .neko-toggle {
+    display: none;
+  }
 }
 
 .term-sigil {

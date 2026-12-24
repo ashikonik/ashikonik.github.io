@@ -4,6 +4,7 @@ import Nav from "./components/Nav";
 import Footer from "./components/Footer";
 import Layout from "./components/Layout";
 import Loading from "./components/Loading";
+import NekoCat from "./components/NekoCat";
 
 const Home = lazy(() => import("./pages/Home"));
 const Projects = lazy(() => import("./pages/Projects"));
@@ -102,6 +103,7 @@ export default function App() {
         </Layout>
       </Suspense>
       <Footer />
+      <NekoCat />
       {easterToast && (
         <div className="easter-toast" role="status" aria-live="polite">
           <span className="term-sigil">$</span> packet delivered · 0% loss
