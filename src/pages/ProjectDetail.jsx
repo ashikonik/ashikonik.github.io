@@ -1,5 +1,6 @@
 import { useParams, Link } from "react-router-dom";
 import { projects } from "../data";
+import LostPacketTerminal from "../components/LostPacketTerminal";
 import useDocumentTitle from "../components/useDocumentTitle";
 
 export default function ProjectDetail() {
@@ -8,17 +9,20 @@ export default function ProjectDetail() {
   useDocumentTitle(project ? project.title : "Not found");
 
   if (!project) {
+    const safeSlug =
+      slug && slug.length > 36 ? `${slug.slice(0, 33)}…` : slug || "unknown";
     return (
-      <div className="not-found">
-        <h1>404</h1>
-        <p>That project doesn't live here anymore.</p>
-        <p className="not-found-note">
-          Maybe it never did, maybe it just grew up and got a real README.
-        </p>
-        <Link to="/projects" className="hero-link hero-link-primary">
-          ← Back to all projects
-        </Link>
-      </div>
+      <LostPacketTerminal
+        command={`ls projects/${safeSlug}`}
+        output={[
+          `ls: projects/${safeSlug}: No such node in repository`,
+          "PRIoTP: route lookup returned empty",
+        ]}
+        headline="That project doesn't live here anymore."
+        note="Maybe it never did, maybe it just grew up and got a real README."
+        ctaTo="/projects"
+        ctaLabel="← Back to all projects"
+      />
     );
   }
 

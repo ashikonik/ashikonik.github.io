@@ -1,18 +1,24 @@
-import { Link } from "react-router-dom";
+import { useLocation } from "react-router-dom";
+import LostPacketTerminal from "../components/LostPacketTerminal";
 import useDocumentTitle from "../components/useDocumentTitle";
 
 export default function NotFound() {
   useDocumentTitle("Not found");
+  const { pathname } = useLocation();
+  const safePath = pathname.length > 48 ? `${pathname.slice(0, 45)}…` : pathname;
+
   return (
-    <div className="not-found">
-      <h1>404</h1>
-      <p>This page wandered off like a node out of radio range.</p>
-      <p className="not-found-note">
-        Try the home page, or ping me — I'll send you a working link.
-      </p>
-      <Link to="/" className="hero-link hero-link-primary">
-        ← Back home
-      </Link>
-    </div>
+    <LostPacketTerminal
+      command={`ping -c 3 ${safePath}`}
+      output={[
+        "Request timeout for icmp_seq 0 (node out of radio range)",
+        "PRIoTP: bounded loss exceeded · dropping route",
+        "3 packets transmitted, 0 received, 100.0% packet loss",
+      ]}
+      headline="This page wandered off like a node out of radio range."
+      note="Head back home, or drop a message on Contact — I'll route you a working link."
+      ctaTo="/"
+      ctaLabel="← Back home"
+    />
   );
 }

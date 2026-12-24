@@ -876,13 +876,22 @@ main.page:focus {
   border-radius: var(--radius-lg);
   padding: var(--space-xl);
   padding-top: var(--space-lg);
-  transition: border-color var(--duration) var(--ease),
+  transform: perspective(760px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+  transition:
+    border-color var(--duration) var(--ease),
     box-shadow var(--duration) var(--ease),
-    transform var(--duration) var(--ease);
+    transform 0.42s var(--ease-spring);
   display: flex;
   flex-direction: column;
   position: relative;
   overflow: hidden;
+  will-change: transform;
+}
+.project-card.is-tilting {
+  transition:
+    border-color var(--duration-snappy) var(--ease-out),
+    box-shadow var(--duration-snappy) var(--ease-out),
+    transform 0.08s linear;
 }
 .project-card.research,
 .project-detail.research {
@@ -909,7 +918,7 @@ main.page:focus {
 .project-card:hover {
   border-color: var(--card-accent);
   box-shadow: var(--shadow-md);
-  transform: translateY(-2px);
+  transform: perspective(760px) translateY(-2px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
 }
 .project-card:hover::before {
   height: 6px;
@@ -2050,7 +2059,7 @@ main.page:focus {
 /* ===== 404 PERSONALITY ===== */
 .not-found {
   text-align: center;
-  padding: var(--space-4xl) 0;
+  padding: var(--space-2xl) 0 var(--space-4xl);
 }
 .not-found h1 {
   font-family: var(--font-display);
@@ -2059,7 +2068,7 @@ main.page:focus {
   color: var(--navy);
   letter-spacing: -0.04em;
   line-height: 1;
-  margin-bottom: var(--space-md);
+  margin-bottom: var(--space-xl);
   display: inline-block;
   position: relative;
 }
@@ -2073,14 +2082,48 @@ main.page:focus {
   background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 8' preserveAspectRatio='none'><path d='M2,5 C20,1 40,7 60,3 C82,0 100,6 120,4 C140,2 160,7 198,3' stroke='%23b85a3e' stroke-width='1.8' fill='none' stroke-linecap='round'/></svg>")
     no-repeat center / 100% 100%;
 }
-.not-found p {
+.lost-terminal-wrap {
+  display: flex;
+  justify-content: center;
+  margin-bottom: var(--space-xl);
+}
+.lost-terminal {
+  width: 100%;
+  max-width: 520px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+  text-align: left;
+  overflow: hidden;
+}
+.lost-terminal .terminal-chrome {
+  padding-top: 4px;
+  padding-bottom: 4px;
+  min-height: 40px;
+}
+.lost-cat-sprite {
+  margin-left: auto;
+}
+.lost-terminal-body {
+  font-size: 0.78rem;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.lost-cmd {
+  color: var(--navy);
+  font-weight: 500;
+  word-break: break-all;
+}
+.lost-line {
+  color: var(--text-muted);
+}
+.not-found-headline {
   font-size: var(--text-lg);
   color: var(--text-secondary);
-  margin-top: var(--space-md);
-  margin-bottom: var(--space-xl);
+  margin: var(--space-md) auto var(--space-xs);
   max-width: 480px;
-  margin-left: auto;
-  margin-right: auto;
   line-height: 1.65;
 }
 .not-found-note {
@@ -2088,7 +2131,8 @@ main.page:focus {
   font-style: italic;
   color: var(--copper-text);
   font-size: var(--text-base);
-  margin-top: var(--space-md);
+  margin: 0 auto var(--space-xl);
+  max-width: 480px;
 }
 
 /* ===== RESPONSIVE ===== */
