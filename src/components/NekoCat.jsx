@@ -9,8 +9,8 @@ import { SPRITE_SHEET_URL, spriteBgPosition } from "./NekoSprite";
  * recolored to the portfolio palette at /assets/oneko-ashik.png.
  *
  * Sizing:
- * - Desktop (> 640px): 96x96px (exact 3x crisp pixel scaling of 32x32 frames).
- * - Phone (<= 640px): 64x64px (exact 2x crisp pixel scaling, easy thumb tap).
+ * - Desktop (> 640px): 80x80px (2.5x).
+ * - Phone (<= 640px): 52x52px (comfortable tap target without crowding).
  *
  * Features:
  * - Desktop follows the mouse gently; on mobile it roams freely on its own.
@@ -23,8 +23,8 @@ import { SPRITE_SHEET_URL, spriteBgPosition } from "./NekoSprite";
  * - Respects prefers-reduced-motion (static sitting pose, no roaming).
  */
 const STORAGE_KEY = "portfolio:cat-enabled";
-const DESKTOP_SIZE = 96;
-const MOBILE_SIZE = 64;
+const DESKTOP_SIZE = 80;
+const MOBILE_SIZE = 52;
 const BASE_SPEED = 11;
 const SPRINT_SPEED = 20;
 const WANDER_SPEED = 7;
