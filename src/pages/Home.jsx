@@ -13,6 +13,7 @@ import {
 } from "../data";
 import ProjectCard from "../components/ProjectCard";
 import PubRow from "../components/PubRow";
+import ProfileTerminal from "../components/ProfileTerminal";
 import Reveal from "../components/Reveal";
 import useDocumentTitle from "../components/useDocumentTitle";
 
@@ -150,9 +151,13 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Everything below the hero reveals on scroll. */}
+      {/* Everything below the hero reveals intentionally by content type. */}
 
-      <Reveal as="section" className="section">
+      <Reveal as="section" variant="lift" className="section profile-terminal-section">
+        <ProfileTerminal />
+      </Reveal>
+
+      <Reveal as="section" variant="axis" className="section">
         <h2 className="section-label">Experience</h2>
         <div className="section-divider" />
         <div className="timeline">
@@ -235,7 +240,7 @@ export default function Home() {
         </p>
       </Reveal>
 
-      <Reveal as="section" className="section">
+      <Reveal as="section" variant="axis" className="section">
         <h2 className="section-label">Activities &amp; Interests</h2>
         <div className="section-divider" />
         <div className="timeline">
@@ -265,7 +270,7 @@ export default function Home() {
         </div>
       </Reveal>
 
-      <Reveal as="section" className="section">
+      <Reveal as="section" variant="lift" className="section">
         <p className="section-label">Projects</p>
         <h2 className="section-title">Featured Work</h2>
         <div className="project-grid">
