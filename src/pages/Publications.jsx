@@ -17,10 +17,10 @@ export default function Publications() {
       <Reveal>
         <p className="section-label">Publications</p>
         <h1 className="section-title">
-          {publications.length} IEEE Conference Papers
+          {publications.length} Conference Papers
         </h1>
         <p className="section-subtitle">
-          Published across 3 IEEE venues (DCOSS-IoT, QPAIN, ICCIT)
+          Published across 4 venues (NSysS, DCOSS-IoT, QPAIN, ICCIT) · IEEE &amp; ACM
         </p>
       </Reveal>
 

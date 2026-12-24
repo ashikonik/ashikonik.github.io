@@ -12,7 +12,7 @@ const profile = {
   expectedGraduation: "May 2027",
   researchGroup: "DHMAINetRG — East West University",
   supervisor: "Dr. Hasan Mahmood Aminul Islam, Dept. of CSE",
-  bio: "CS researcher and developer at East West University (Dhaka), and research assistant at DHMAINetRG working on Computer Networks and Network Protocols. My work on Internet-of-Vehicles simulation in the ONE Simulator and a context-aware partial-reliable IoT transport protocol (PRIoTP) has produced four published IEEE conference papers (DCOSS-IoT 2026, QPAIN 2026, ICCIT 2025). I also build production software and developer tooling — a self-hostable collaborative LaTeX workspace, a RAG-based laptop recommender, a patient-owned medical-records platform, a full-stack e-commerce stack, and open-source MCP servers.",
+  bio: "CS researcher and developer at East West University (Dhaka), and research assistant at DHMAINetRG working on Computer Networks and Network Protocols. My work on Internet-of-Vehicles simulation in the ONE Simulator, a context-aware partial-reliable IoT transport protocol (PRIoTP), and IoT network anomaly analysis has produced five published IEEE and ACM conference papers (NSysS '26, DCOSS-IoT 2026, QPAIN 2026, ICCIT 2025). I also build production software and developer tooling — a self-hostable collaborative LaTeX workspace, a RAG-based laptop recommender, a patient-owned medical-records platform, a full-stack e-commerce stack, and open-source MCP servers.",
   links: {
     github: "https://github.com/ashikonik",
     linkedin: "https://www.linkedin.com/in/ashikonik",
@@ -439,6 +439,29 @@ const projects = [
 ];
 
 const publications = [
+  {
+    title:
+      "Protocol-Aware Geometric Inconsistency Analysis Framework for IoT Network Manifold Anomalies",
+    venue: "ACM",
+    conference:
+      "Proceedings of the 13th International Conference on Next Generation Computing, Communication, Systems and Security (NSysS '26)",
+    shortConference:
+      "13th International Conference on Next Generation Computing, Communication, Systems and Security (NSysS) 2026",
+    doi: "10.1145/3872188.3872206",
+    link: "https://dl.acm.org/doi/10.1145/3872188.3872206",
+    pages: "64-71",
+    date: "2026",
+    publishedOrder: 202612,
+    authors: [
+      "S. M. Nafis Shahriar",
+      "Pulok Akibuzzaman",
+      "Md Ashik Uz Zaman",
+      "Nusrat Rahman Aurna",
+      "Sadia Fahmida Islam",
+      "Michael Georgiades",
+      "Hasan MA Islam",
+    ],
+  },
   {
     title:
       "PRIoTP: Towards Context-Aware Partial Reliable Application-Layer IoT Protocol with Edge Intelligence",

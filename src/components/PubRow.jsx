@@ -1,21 +1,28 @@
 import { useState } from "react";
 
 function makeBibTeX(pub) {
-  const venueSlug = pub.conference?.includes("DCOSS")
-    ? "dcossiot"
-    : pub.conference?.includes("QPAIN")
-      ? "qpain"
-      : pub.conference?.includes("ICCIT")
-        ? "iccit"
-        : "ieee";
+  const venueSlug = pub.conference?.includes("NSysS")
+    ? "nsyss"
+    : pub.conference?.includes("DCOSS")
+      ? "dcossiot"
+      : pub.conference?.includes("QPAIN")
+        ? "qpain"
+        : pub.conference?.includes("ICCIT")
+          ? "iccit"
+          : (pub.venue || "paper").toLowerCase();
   const key = `ashik${pub.date}${venueSlug}`;
+  const authorLine = pub.authors?.length
+    ? pub.authors.join(" and ")
+    : "Md Ashik Uz Zaman";
   const lines = [
     `@inproceedings{${key},`,
-    `  author    = {Md Ashik Uz Zaman},`,
+    `  author    = {${authorLine}},`,
     `  title     = {${pub.title}},`,
     `  booktitle = {${pub.conference}},`,
     `  year      = {${pub.date}},`,
   ];
+  if (pub.pages) lines.push(`  pages     = {${pub.pages}},`);
+  if (pub.venue) lines.push(`  publisher = {${pub.venue}},`);
   if (pub.doi) lines.push(`  doi       = {${pub.doi}},`);
   if (pub.link) lines.push(`  url       = {${pub.link}}`);
   lines.push("}");
@@ -30,13 +37,17 @@ function makeBibTeX(pub) {
 export default function PubRow({ pub, compact = false }) {
   const [copied, setCopied] = useState(false);
 
-  const venueCode = pub.conference?.includes("DCOSS")
-    ? "DCOSS-IoT"
-    : pub.conference?.includes("ICCIT")
-      ? "ICCIT"
-      : pub.conference?.includes("QPAIN")
-        ? "QPAIN"
-        : "IEEE";
+  const venueCode = pub.conference?.includes("NSysS")
+    ? "NSysS"
+    : pub.conference?.includes("DCOSS")
+      ? "DCOSS-IoT"
+      : pub.conference?.includes("ICCIT")
+        ? "ICCIT"
+        : pub.conference?.includes("QPAIN")
+          ? "QPAIN"
+          : pub.venue || "Paper";
+
+  const publisherLabel = pub.venue ? `Read on ${pub.venue}` : "Read paper";
 
   const conferenceLabel = compact
     ? pub.shortConference || pub.conference
@@ -78,7 +89,7 @@ export default function PubRow({ pub, compact = false }) {
             rel="noopener noreferrer"
             className="pub-action-link"
           >
-            ↗ {compact ? "Read" : "Read on IEEE"}
+            ↗ {compact ? "Read" : publisherLabel}
           </a>
         )}
         {!compact && pub.doi && (

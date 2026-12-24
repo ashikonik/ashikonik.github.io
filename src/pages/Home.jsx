@@ -84,7 +84,7 @@ export default function Home() {
               <span className="hero-meta-dot" aria-hidden="true" />
               <span>{profile.expectedGraduation} · Expected</span>
               <span className="hero-meta-dot" aria-hidden="true" />
-              <span>{publications.length} IEEE conference papers</span>
+              <span>{publications.length} IEEE &amp; ACM papers</span>
             </div>
 
             <div className="hero-links rise" style={{ "--rise-delay": "360ms" }}>
@@ -289,10 +289,10 @@ export default function Home() {
       <Reveal as="section" className="section">
         <p className="section-label">Publications</p>
         <h2 className="section-title">
-          {publications.length} IEEE Conference Papers
+          {publications.length} Conference Papers
         </h2>
         <p className="section-subtitle">
-          Published across 3 IEEE venues (DCOSS-IoT, QPAIN, ICCIT)
+          Published across 4 venues (NSysS, DCOSS-IoT, QPAIN, ICCIT) · IEEE &amp; ACM
         </p>
         <div className="pub-list">
           {recentPublications.map((pub) => (

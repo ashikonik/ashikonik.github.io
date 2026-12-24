@@ -35,7 +35,7 @@ export default function ProfileTerminal() {
     ["Location", profile.location],
     ["Group", profile.researchGroup],
     ["Focus", "IoV (ONE Simulator) · PRIoTP · RAG · MCP"],
-    ["Papers", `${publications.length} published IEEE conference papers`],
+    ["Papers", `${publications.length} published papers (IEEE & ACM)`],
     [
       "Projects",
       `${projects.length} total (${researchCount} research, ${softwareCount} software)`,

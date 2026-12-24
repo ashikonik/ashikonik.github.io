@@ -123,8 +123,8 @@ export default function Resume() {
               </div>
             ))}
             <div className="resume-summary-item">
-              <strong>{publications.length} Published IEEE Papers</strong>
-              <span>DCOSS-IoT 2026, QPAIN 2026, ICCIT 2025</span>
+              <strong>{publications.length} Published Papers</strong>
+              <span>NSysS '26, DCOSS-IoT 2026, QPAIN 2026, ICCIT 2025</span>
               <Link to="/publications" className="resume-summary-link">
                 Browse publications →
               </Link>

@@ -1,6 +1,6 @@
 # Portfolio — Md Ashik Uz Zaman
 
-Academic & engineering portfolio: research projects, IEEE publications, certifications, and software systems.
+Academic & engineering portfolio: research projects, IEEE & ACM publications, certifications, and software systems.
 
 Live at **https://ashikonik.github.io**.
 
