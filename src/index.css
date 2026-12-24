@@ -2000,20 +2000,73 @@ main.page:focus {
   left: 0;
   width: 32px;
   height: 32px;
-  background-repeat: no-repeat;
-  background-size: 256px 128px;
-  image-rendering: pixelated;
-  image-rendering: crisp-edges;
-  pointer-events: none;
+  pointer-events: auto;
+  cursor: pointer;
+  user-select: none;
   z-index: calc(var(--z-nav) + 10);
   transition: transform 100ms linear;
   will-change: transform;
+}
+.neko-companion:focus-visible {
+  outline: 2px solid var(--teal);
+  outline-offset: 2px;
+  border-radius: 6px;
 }
 .neko-companion.is-reduced {
   transition: none;
 }
 .neko-companion.is-celebrating {
   filter: drop-shadow(0 -2px 0 rgba(42, 157, 143, 0.35));
+}
+.neko-companion-sprite {
+  display: block;
+  width: 32px;
+  height: 32px;
+  background-repeat: no-repeat;
+  background-size: 256px 128px;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+.neko-companion-sprite.is-hopping {
+  animation: neko-hop 0.44s var(--ease-spring);
+}
+@keyframes neko-hop {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  35% {
+    transform: translateY(-10px);
+  }
+  68% {
+    transform: translateY(-2px);
+  }
+}
+.neko-bubble {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  pointer-events: none;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  line-height: 1.3;
+  color: var(--navy);
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 3px 8px;
+  box-shadow: var(--shadow-sm);
+}
+.neko-bubble strong {
+  color: var(--copper-text);
+  font-weight: 600;
+  margin-right: 4px;
+}
+.neko-bubble.is-flip-x {
+  left: auto;
+  right: -8px;
+  transform: none;
 }
 
 .neko-toggle {
