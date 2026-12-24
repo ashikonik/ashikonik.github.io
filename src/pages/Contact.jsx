@@ -160,6 +160,17 @@ export default function Contact() {
   });
   const [errors, setErrors] = useState({});
   const [status, setStatus] = useState("ready");
+  const [emailCopied, setEmailCopied] = useState(false);
+
+  const handleCopyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(profile.email);
+      setEmailCopied(true);
+      window.setTimeout(() => setEmailCopied(false), 1800);
+    } catch {
+      // Clipboard API unavailable.
+    }
+  };
 
   const handleChange = (e) => {
     const { name, type, checked, value } = e.target;
@@ -349,7 +360,18 @@ export default function Contact() {
 
       <Reveal as="div" className="contact-location" delay={180}>
         <p className="section-label">Location</p>
-        <p>{profile.location}</p>
+        <p>
+          <span title="GMT+6 · real Dhaka road-network latency">
+            {profile.location}
+          </span>
+          <button
+            type="button"
+            className={`inline-copy-btn${emailCopied ? " copied" : ""}`}
+            onClick={handleCopyEmail}
+          >
+            {emailCopied ? "Email copied" : "Copy email"}
+          </button>
+        </p>
       </Reveal>
     </>
   );

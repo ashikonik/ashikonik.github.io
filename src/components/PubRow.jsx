@@ -1,9 +1,35 @@
+import { useState } from "react";
+
+function makeBibTeX(pub) {
+  const venueSlug = pub.conference?.includes("DCOSS")
+    ? "dcossiot"
+    : pub.conference?.includes("QPAIN")
+      ? "qpain"
+      : pub.conference?.includes("ICCIT")
+        ? "iccit"
+        : "ieee";
+  const key = `ashik${pub.date}${venueSlug}`;
+  const lines = [
+    `@inproceedings{${key},`,
+    `  author    = {Md Ashik Uz Zaman},`,
+    `  title     = {${pub.title}},`,
+    `  booktitle = {${pub.conference}},`,
+    `  year      = {${pub.date}},`,
+  ];
+  if (pub.doi) lines.push(`  doi       = {${pub.doi}},`);
+  if (pub.link) lines.push(`  url       = {${pub.link}}`);
+  lines.push("}");
+  return lines.join("\n");
+}
+
 /**
  * One publication row, used on both the Publications page and the Home preview.
- * - `compact`: uses `shortConference` (without leading year duplication) and
- *   keeps the right rail concise while full DOI stays on /publications.
+ * - `compact`: uses `shortConference` and keeps the right rail concise.
+ * - Full rows on /publications include a one-click Copy BibTeX action.
  */
 export default function PubRow({ pub, compact = false }) {
+  const [copied, setCopied] = useState(false);
+
   const venueCode = pub.conference?.includes("DCOSS")
     ? "DCOSS-IoT"
     : pub.conference?.includes("ICCIT")
@@ -15,6 +41,16 @@ export default function PubRow({ pub, compact = false }) {
   const conferenceLabel = compact
     ? pub.shortConference || pub.conference
     : pub.conference;
+
+  const handleCopyBibtex = async () => {
+    try {
+      await navigator.clipboard.writeText(makeBibTeX(pub));
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 1800);
+    } catch {
+      // Clipboard unavailable (e.g. non-secure context); leave silent fallback.
+    }
+  };
 
   return (
     <article className="pub-item">
@@ -54,6 +90,16 @@ export default function PubRow({ pub, compact = false }) {
           >
             DOI: {pub.doi}
           </a>
+        )}
+        {!compact && (
+          <button
+            type="button"
+            className={`pub-copy-btn${copied ? " copied" : ""}`}
+            onClick={handleCopyBibtex}
+            aria-label={`Copy BibTeX citation for ${pub.title}`}
+          >
+            {copied ? "Copied BibTeX" : "Copy BibTeX"}
+          </button>
         )}
       </div>
     </article>

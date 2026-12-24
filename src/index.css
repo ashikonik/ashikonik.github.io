@@ -1281,6 +1281,38 @@ main.page:focus {
   font-size: var(--text-xs);
   color: var(--slate);
 }
+.pub-copy-btn,
+.inline-copy-btn {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--text-secondary);
+  background: var(--bg-code);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 3px 9px;
+  cursor: pointer;
+  margin-top: 4px;
+  transition:
+    border-color var(--duration-snappy) var(--ease-out),
+    color var(--duration-snappy) var(--ease-out),
+    background var(--duration-snappy) var(--ease-out);
+}
+.inline-copy-btn {
+  margin-top: 0;
+  margin-left: var(--space-md);
+}
+.pub-copy-btn:hover,
+.inline-copy-btn:hover {
+  border-color: var(--teal);
+  color: var(--teal-dark);
+  background: var(--teal-faint);
+}
+.pub-copy-btn.copied,
+.inline-copy-btn.copied {
+  border-color: var(--teal);
+  color: var(--teal-dark);
+  background: var(--teal-faint);
+}
 
 @media (max-width: 640px) {
   .pub-item {
@@ -1574,9 +1606,35 @@ main.page:focus {
   gap: var(--space-md);
 }
 
+.footer-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
 .footer-copy {
   font-size: var(--text-sm);
   color: var(--text-muted);
+}
+.footer-colophon {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--slate-light);
+}
+
+.easter-toast {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--navy);
+  color: var(--bg);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  padding: 8px 16px;
+  border-radius: var(--radius-pill);
+  box-shadow: var(--shadow-md);
+  z-index: var(--z-toast);
+  white-space: nowrap;
 }
 
 .footer-links {

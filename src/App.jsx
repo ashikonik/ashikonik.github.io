@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { Routes, Route, useNavigate } from "react-router-dom";
 import Nav from "./components/Nav";
 import Footer from "./components/Footer";
@@ -13,6 +13,19 @@ const Resume = lazy(() => import("./pages/Resume"));
 const Contact = lazy(() => import("./pages/Contact"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 
+const KONAMI = [
+  "ArrowUp",
+  "ArrowUp",
+  "ArrowDown",
+  "ArrowDown",
+  "ArrowLeft",
+  "ArrowRight",
+  "ArrowLeft",
+  "ArrowRight",
+  "b",
+  "a",
+];
+
 function isSafeRedirectPath(path) {
   return (
     typeof path === "string" &&
@@ -24,6 +37,7 @@ function isSafeRedirectPath(path) {
 
 export default function App() {
   const navigate = useNavigate();
+  const [easterToast, setEasterToast] = useState(false);
 
   useEffect(() => {
     const redirect = sessionStorage.getItem("redirect");
@@ -34,6 +48,39 @@ export default function App() {
       }
     }
   }, [navigate]);
+
+  useEffect(() => {
+    console.info(
+      "%c$ ping ashikonik.github.io\n%cReply from dhaka (DHMAINetRG): time=1-packet · cat=sleeping\nTip: try the Konami code (↑ ↑ ↓ ↓ ← → ← → b a).",
+      "font-family:monospace;color:#2a9d8f;font-weight:600;",
+      "font-family:monospace;color:#4a5568;"
+    );
+  }, []);
+
+  useEffect(() => {
+    let idx = 0;
+    let timer = null;
+    const onKey = (e) => {
+      const key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+      if (key === KONAMI[idx]) {
+        idx += 1;
+        if (idx === KONAMI.length) {
+          idx = 0;
+          setEasterToast(true);
+          window.dispatchEvent(new CustomEvent("neko:celebrate"));
+          if (timer) window.clearTimeout(timer);
+          timer = window.setTimeout(() => setEasterToast(false), 3200);
+        }
+      } else {
+        idx = key === KONAMI[0] ? 1 : 0;
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      if (timer) window.clearTimeout(timer);
+    };
+  }, []);
 
   return (
     <>
@@ -55,6 +102,11 @@ export default function App() {
         </Layout>
       </Suspense>
       <Footer />
+      {easterToast && (
+        <div className="easter-toast" role="status" aria-live="polite">
+          <span className="term-sigil">$</span> packet delivered · 0% loss
+        </div>
+      )}
     </>
   );
 }
