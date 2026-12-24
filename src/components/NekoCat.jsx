@@ -9,8 +9,8 @@ import { SPRITE_SHEET_URL, spriteBgPosition } from "./NekoSprite";
  * recolored to the portfolio palette at /assets/oneko-ashik.png.
  *
  * Sizing:
- * - Desktop (> 640px): 64x64px (exact 2x crisp pixel scaling of 32x32 frames).
- * - Phone (<= 640px): 48x48px (1.5x, comfortable tap target without crowding).
+ * - Desktop (> 640px): 96x96px (exact 3x crisp pixel scaling of 32x32 frames).
+ * - Phone (<= 640px): 64x64px (exact 2x crisp pixel scaling, easy thumb tap).
  *
  * Features:
  * - Desktop follows the mouse gently; on mobile it roams freely on its own.
@@ -23,8 +23,8 @@ import { SPRITE_SHEET_URL, spriteBgPosition } from "./NekoSprite";
  * - Respects prefers-reduced-motion (static sitting pose, no roaming).
  */
 const STORAGE_KEY = "portfolio:cat-enabled";
-const DESKTOP_SIZE = 64;
-const MOBILE_SIZE = 48;
+const DESKTOP_SIZE = 96;
+const MOBILE_SIZE = 64;
 const BASE_SPEED = 11;
 const SPRINT_SPEED = 20;
 const WANDER_SPEED = 7;
@@ -107,18 +107,17 @@ export default function NekoCat() {
   const hoverIdxRef = useRef(0);
   const clickIdxRef = useRef(0);
   const clickTimesRef = useRef([]);
+  const posRef = useRef({ x: 0, y: 0 });
 
   const tileSize = isMobile ? MOBILE_SIZE : DESKTOP_SIZE;
   const half = tileSize / 2;
 
   const showBubble = (face, text, ms = 1800) => {
-    const el = wrapRef.current;
+    const vw = window.visualViewport?.width || window.innerWidth;
+    const x = posRef.current.x || wrapRef.current?.getBoundingClientRect().left || 0;
     let align = "center";
-    if (el) {
-      const rect = el.getBoundingClientRect();
-      if (rect.left > window.innerWidth - 170) align = "right";
-      else if (rect.left < 90) align = "left";
-    }
+    if (x > vw * 0.58) align = "right";
+    else if (x < vw * 0.32) align = "left";
     setBubble({ face, text, align });
     if (bubbleTimerRef.current) window.clearTimeout(bubbleTimerRef.current);
     bubbleTimerRef.current = window.setTimeout(() => setBubble(null), ms);
@@ -173,12 +172,17 @@ export default function NekoCat() {
       sprite.style.backgroundPosition = spriteBgPosition(name, f, tileSize);
     };
 
-    const marginRight = isMobile ? 16 : 64;
-    const startX = Math.max(half + 12, window.innerWidth - marginRight - half);
-    const startY = Math.max(half + 64, window.innerHeight - (isMobile ? 64 : 18) - half);
+    const getVH = () => window.visualViewport?.height || window.innerHeight;
+    const getVW = () => window.visualViewport?.width || window.innerWidth;
+
+    const marginRight = isMobile ? 20 : 72;
+    const bottomOffset = isMobile ? 140 : 22;
+    const startX = Math.max(half + 12, getVW() - marginRight - half);
+    const startY = Math.max(half + 76, getVH() - bottomOffset - half);
 
     // Static sitting pose tucked beside/above the corner toggle for reduced motion.
     if (reducedMotion) {
+      posRef.current = { x: startX, y: startY };
       wrap.style.transform = `translate3d(${Math.round(startX - half)}px, ${Math.round(
         startY - half
       )}px, 0)`;
@@ -216,14 +220,17 @@ export default function NekoCat() {
     let cooldownMouseFollowUntil = 0;
 
     const clamp = (x, y) => {
+      const vw = getVW();
+      const vh = getVH();
       const minX = half + 8;
-      const maxX = Math.max(minX, window.innerWidth - half - 8);
-      const minY = half + 72; // clear fixed navbar
-      const maxY = Math.max(minY, window.innerHeight - half - 14);
+      const maxX = Math.max(minX, vw - half - 8);
+      const minY = half + 74; // clear fixed navbar
+      const maxY = Math.max(minY, vh - half - (isMobile ? 88 : 16));
       return [Math.min(Math.max(minX, x), maxX), Math.min(Math.max(minY, y), maxY)];
     };
 
     const applyPos = () => {
+      posRef.current = { x: nekoPosX, y: nekoPosY };
       wrap.style.transform = `translate3d(${Math.round(nekoPosX - half)}px, ${Math.round(
         nekoPosY - half
       )}px, 0)`;
@@ -233,11 +240,13 @@ export default function NekoCat() {
     applyPos();
 
     const pickRandomSpot = (awayFromX = null, awayFromY = null) => {
-      const padX = half + 18;
+      const vw = getVW();
+      const vh = getVH();
+      const padX = half + 16;
       const minY = half + 84;
-      const maxX = Math.max(padX + 10, window.innerWidth - padX);
-      const maxY = Math.max(minY + 10, window.innerHeight - half - 68);
-      const minJump = isMobile ? 110 : 240;
+      const maxX = Math.max(padX + 10, vw - padX);
+      const maxY = Math.max(minY + 10, vh - half - (isMobile ? 104 : 76));
+      const minJump = isMobile ? 96 : 240;
       for (let i = 0; i < 8; i++) {
         const x = padX + Math.random() * (maxX - padX);
         const y = minY + Math.random() * (maxY - minY);
@@ -495,6 +504,7 @@ export default function NekoCat() {
     window.addEventListener("neko:watch-end", onWatchEnd);
     window.addEventListener("neko:celebrate", onKonami);
     window.addEventListener("resize", onResize);
+    window.visualViewport?.addEventListener("resize", onResize);
 
     const interval = window.setInterval(tick, TICK_MS);
     return () => {
@@ -505,6 +515,7 @@ export default function NekoCat() {
       window.removeEventListener("neko:watch-end", onWatchEnd);
       window.removeEventListener("neko:celebrate", onKonami);
       window.removeEventListener("resize", onResize);
+      window.visualViewport?.removeEventListener("resize", onResize);
     };
   }, [enabled, isMobile, reducedMotion, tileSize, half]);
 

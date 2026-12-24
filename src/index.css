@@ -2003,7 +2003,9 @@ main.page:focus {
   user-select: none;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
-  z-index: calc(var(--z-nav) + 10);
+  z-index: calc(var(--z-menu) - 10);
+  opacity: 1;
+  visibility: visible;
   transition: transform 100ms linear;
   will-change: transform;
 }
@@ -2074,9 +2076,9 @@ main.page:focus {
 .neko-toggle {
   position: fixed;
   right: 16px;
-  bottom: 16px;
-  width: 38px;
-  height: 38px;
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  width: 40px;
+  height: 40px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -2086,7 +2088,7 @@ main.page:focus {
   border-radius: 50%;
   box-shadow: var(--shadow-sm);
   cursor: pointer;
-  z-index: calc(var(--z-nav) + 20);
+  z-index: calc(var(--z-menu) - 5);
   transition:
     border-color var(--duration-snappy) var(--ease-out),
     color var(--duration-snappy) var(--ease-out),
