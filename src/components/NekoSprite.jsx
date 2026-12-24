@@ -74,10 +74,10 @@ export const SPRITE_SETS = {
   ],
 };
 
-export function spriteBgPosition(state = "idle", frame = 0) {
+export function spriteBgPosition(state = "idle", frame = 0, tileSize = 32) {
   const frames = SPRITE_SETS[state] || SPRITE_SETS.idle;
   const [col, row] = frames[frame % frames.length];
-  return `${col * 32}px ${row * 32}px`;
+  return `${col * tileSize}px ${row * tileSize}px`;
 }
 
 /**

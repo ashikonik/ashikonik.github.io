@@ -8,21 +8,26 @@ import { SPRITE_SHEET_URL, spriteBgPosition } from "./NekoSprite";
  * Interactive portfolio companion backed by the real MIT sprite sheet,
  * recolored to the portfolio palette at /assets/oneko-ashik.png.
  *
+ * Sizing:
+ * - Desktop (> 640px): 64x64px (exact 2x crisp pixel scaling of 32x32 frames).
+ * - Phone (<= 640px): 48x48px (1.5x, comfortable tap target without crowding).
+ *
  * Features:
- * - Follows cursor gently, or wanders autonomously to slack off (stroll,
- *   scratch walls, groom, stretch, curl up to nap).
- * - Multiple hover reactions with expressive ASCII face bubbles.
- * - Multiple click actions: zoomies sprint, dramatic flop/nap, brisk
- *   grooming, chirp + hop, and an annoyed scurry on rapid boops (3+ clicks).
+ * - Desktop follows the mouse gently; on mobile it roams freely on its own.
+ * - Autonomous slacking off: stroll, scratch edges, groom, stretch, and nap.
+ * - Multiple hover reactions (desktop) and tap/click actions (all devices):
+ *   zoomies sprint, dramatic flop/nap, brisk grooming, chirp + hop, and an
+ *   annoyed scurry on rapid boops (3+ taps/clicks within 1.8s).
  * - Reacts to `neko:watch` (card/terminal hover) and `neko:celebrate` (Konami).
  * - Dismissible corner paw-print toggle persisted in localStorage.
- * - Respects prefers-reduced-motion (static sitting pose, no roaming) and
- *   hides cleanly on <= 640px / coarse-pointer devices.
+ * - Respects prefers-reduced-motion (static sitting pose, no roaming).
  */
 const STORAGE_KEY = "portfolio:cat-enabled";
-const BASE_SPEED = 10;
-const SPRINT_SPEED = 18;
-const WANDER_SPEED = 6.5;
+const DESKTOP_SIZE = 64;
+const MOBILE_SIZE = 48;
+const BASE_SPEED = 11;
+const SPRINT_SPEED = 20;
+const WANDER_SPEED = 7;
 const TICK_MS = 100;
 
 const HOVER_REACTIONS = [
@@ -52,8 +57,8 @@ function readInitialEnabled() {
 function PawIcon({ muted = false }) {
   return (
     <svg
-      width="16"
-      height="16"
+      width="17"
+      height="17"
       viewBox="0 0 24 24"
       fill="currentColor"
       aria-hidden="true"
@@ -88,12 +93,12 @@ export default function NekoCat() {
   );
   const [isMobile, setIsMobile] = useState(() =>
     typeof window !== "undefined"
-      ? window.matchMedia("(max-width: 640px), (pointer: coarse)").matches
+      ? window.matchMedia("(max-width: 640px)").matches
       : false
   );
   const [celebrating, setCelebrating] = useState(false);
   const [hopping, setHopping] = useState(false);
-  const [bubble, setBubble] = useState(null); // { face, text, flipX }
+  const [bubble, setBubble] = useState(null); // { face, text, align }
 
   const wrapRef = useRef(null);
   const spriteRef = useRef(null);
@@ -103,21 +108,25 @@ export default function NekoCat() {
   const clickIdxRef = useRef(0);
   const clickTimesRef = useRef([]);
 
+  const tileSize = isMobile ? MOBILE_SIZE : DESKTOP_SIZE;
+  const half = tileSize / 2;
+
   const showBubble = (face, text, ms = 1800) => {
     const el = wrapRef.current;
-    let flipX = false;
+    let align = "center";
     if (el) {
       const rect = el.getBoundingClientRect();
-      flipX = rect.left > window.innerWidth - 150;
+      if (rect.left > window.innerWidth - 170) align = "right";
+      else if (rect.left < 90) align = "left";
     }
-    setBubble({ face, text, flipX });
+    setBubble({ face, text, align });
     if (bubbleTimerRef.current) window.clearTimeout(bubbleTimerRef.current);
     bubbleTimerRef.current = window.setTimeout(() => setBubble(null), ms);
   };
 
   useEffect(() => {
     const rmQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const mobQuery = window.matchMedia("(max-width: 640px), (pointer: coarse)");
+    const mobQuery = window.matchMedia("(max-width: 640px)");
 
     const onRm = (e) => setReducedMotion(e.matches);
     const onMob = (e) => setIsMobile(e.matches);
@@ -155,20 +164,24 @@ export default function NekoCat() {
   }, []);
 
   useEffect(() => {
-    if (!enabled || isMobile) return;
+    if (!enabled) return;
     const wrap = wrapRef.current;
     const sprite = spriteRef.current;
     if (!wrap || !sprite) return;
 
     const setSprite = (name, f = 0) => {
-      sprite.style.backgroundPosition = spriteBgPosition(name, f);
+      sprite.style.backgroundPosition = spriteBgPosition(name, f, tileSize);
     };
 
-    // Static sitting pose tucked beside the corner toggle for reduced motion.
+    const marginRight = isMobile ? 16 : 64;
+    const startX = Math.max(half + 12, window.innerWidth - marginRight - half);
+    const startY = Math.max(half + 64, window.innerHeight - (isMobile ? 64 : 18) - half);
+
+    // Static sitting pose tucked beside/above the corner toggle for reduced motion.
     if (reducedMotion) {
-      const x = Math.max(16, window.innerWidth - 78);
-      const y = Math.max(16, window.innerHeight - 34);
-      wrap.style.transform = `translate3d(${x - 16}px, ${y - 16}px, 0)`;
+      wrap.style.transform = `translate3d(${Math.round(startX - half)}px, ${Math.round(
+        startY - half
+      )}px, 0)`;
       setSprite("idle", 0);
       apiRef.current = {
         hover() {
@@ -185,8 +198,8 @@ export default function NekoCat() {
       };
     }
 
-    let nekoPosX = Math.max(32, window.innerWidth - 82);
-    let nekoPosY = Math.max(32, window.innerHeight - 36);
+    let nekoPosX = startX;
+    let nekoPosY = startY;
     let mousePosX = nekoPosX;
     let mousePosY = nekoPosY;
     let watchTarget = null;
@@ -197,14 +210,22 @@ export default function NekoCat() {
     let idleAnimation = null;
     let idleAnimationFrame = 0;
     let alertTicks = 0;
-    let forcedAnim = null; // { sprite, ticks, frame }
-    let wanderTarget = null; // { x, y, speed }
+    let forcedAnim = null;
+    let wanderTarget = null;
     let lastMouseMoveAt = Date.now();
     let cooldownMouseFollowUntil = 0;
 
+    const clamp = (x, y) => {
+      const minX = half + 8;
+      const maxX = Math.max(minX, window.innerWidth - half - 8);
+      const minY = half + 72; // clear fixed navbar
+      const maxY = Math.max(minY, window.innerHeight - half - 14);
+      return [Math.min(Math.max(minX, x), maxX), Math.min(Math.max(minY, y), maxY)];
+    };
+
     const applyPos = () => {
-      wrap.style.transform = `translate3d(${Math.round(nekoPosX - 16)}px, ${Math.round(
-        nekoPosY - 16
+      wrap.style.transform = `translate3d(${Math.round(nekoPosX - half)}px, ${Math.round(
+        nekoPosY - half
       )}px, 0)`;
     };
 
@@ -212,18 +233,19 @@ export default function NekoCat() {
     applyPos();
 
     const pickRandomSpot = (awayFromX = null, awayFromY = null) => {
-      const padX = 56;
-      const padY = 86;
-      const maxX = Math.max(padX + 20, window.innerWidth - padX);
-      const maxY = Math.max(padY + 20, window.innerHeight - 54);
-      for (let i = 0; i < 6; i++) {
+      const padX = half + 18;
+      const minY = half + 84;
+      const maxX = Math.max(padX + 10, window.innerWidth - padX);
+      const maxY = Math.max(minY + 10, window.innerHeight - half - 68);
+      const minJump = isMobile ? 110 : 240;
+      for (let i = 0; i < 8; i++) {
         const x = padX + Math.random() * (maxX - padX);
-        const y = padY + Math.random() * (maxY - padY);
-        if (awayFromX === null || Math.hypot(x - awayFromX, y - awayFromY) > 220) {
+        const y = minY + Math.random() * (maxY - minY);
+        if (awayFromX === null || Math.hypot(x - awayFromX, y - awayFromY) > minJump) {
           return { x, y };
         }
       }
-      return { x: maxX - 30, y: maxY - 10 };
+      return { x: padX + 20, y: maxY - 20 };
     };
 
     const resetIdle = () => {
@@ -252,7 +274,6 @@ export default function NekoCat() {
         clickTimesRef.current = clickTimesRef.current.filter((t) => now - t < 1800);
         clickTimesRef.current.push(now);
 
-        // 3+ rapid boops -> annoyed side-eye and scurry away to slack off!
         if (clickTimesRef.current.length >= 3) {
           clickTimesRef.current = [];
           const spot = pickRandomSpot(nekoPosX, nekoPosY);
@@ -268,7 +289,6 @@ export default function NekoCat() {
         resetIdle();
 
         if (action === 0) {
-          // Zoomies sprint across screen
           const spot = pickRandomSpot(nekoPosX, nekoPosY);
           wanderTarget = { ...spot, speed: SPRINT_SPEED };
           cooldownMouseFollowUntil = now + 3800;
@@ -276,7 +296,6 @@ export default function NekoCat() {
           triggerHop();
           showBubble("(>_<)", "nyoom!", 1700);
         } else if (action === 1) {
-          // Dramatic flop / nap
           wanderTarget = null;
           cooldownMouseFollowUntil = now + 6000;
           idleAnimation = "sleeping";
@@ -284,13 +303,11 @@ export default function NekoCat() {
           forcedAnim = null;
           showBubble("(-_-) zZ", "not my deadline", 2100);
         } else if (action === 2) {
-          // Brisk grooming / wash face
           wanderTarget = null;
           cooldownMouseFollowUntil = now + 3000;
           forcedAnim = { sprite: "scratchSelf", ticks: 14, frame: 0 };
           showBubble("(=^-ω-^=)", "busy grooming", 1800);
         } else {
-          // Playful chirp + hop with dry research quip
           const quips = ["dropping packets", "dhaka.osm OK", "PRIoTP says hi", "no bugs, only naps"];
           const text = quips[Math.floor(Math.random() * quips.length)];
           forcedAnim = { sprite: "alert", ticks: 8, frame: 0 };
@@ -303,10 +320,12 @@ export default function NekoCat() {
     const runIdle = () => {
       idleTime += 1;
 
-      // After ~2.6s still, occasionally slack off: stroll, groom, stretch, or nap
-      if (idleTime > 26 && idleAnimation === null && Math.floor(Math.random() * 28) === 0) {
+      // On mobile, stroll around more eagerly so the cat clearly roams on its own.
+      const waitThreshold = isMobile ? 14 : 26;
+      const chance = isMobile ? 18 : 28;
+      if (idleTime > waitThreshold && idleAnimation === null && Math.floor(Math.random() * chance) === 0) {
         const roll = Math.random();
-        if (roll < 0.34) {
+        if (roll < (isMobile ? 0.55 : 0.34)) {
           const spot = pickRandomSpot(nekoPosX, nekoPosY);
           wanderTarget = { ...spot, speed: WANDER_SPEED };
           const note = SLACK_NOTES[Math.floor(Math.random() * 2)];
@@ -315,10 +334,10 @@ export default function NekoCat() {
           return;
         }
         const available = ["sleeping", "scratchSelf", "stretch"];
-        if (nekoPosX < 40) available.push("scratchWallW");
-        if (nekoPosY < 48) available.push("scratchWallN");
-        if (nekoPosX > window.innerWidth - 40) available.push("scratchWallE");
-        if (nekoPosY > window.innerHeight - 40) available.push("scratchWallS");
+        if (nekoPosX < half + 16) available.push("scratchWallW");
+        if (nekoPosY < half + 80) available.push("scratchWallN");
+        if (nekoPosX > window.innerWidth - half - 16) available.push("scratchWallE");
+        if (nekoPosY > window.innerHeight - half - 20) available.push("scratchWallS");
         idleAnimation = available[Math.floor(Math.random() * available.length)];
         idleAnimationFrame = 0;
         if (idleAnimation === "sleeping" && Math.random() < 0.5) {
@@ -377,18 +396,17 @@ export default function NekoCat() {
         return;
       }
 
-      // Active autonomous stroll / zoomies target takes priority
       let targetX = null;
       let targetY = null;
       let speed = BASE_SPEED;
-      let stopDist = 48;
+      let stopDist = isMobile ? 20 : 62;
 
       if (wanderTarget) {
         targetX = wanderTarget.x;
         targetY = wanderTarget.y;
         speed = wanderTarget.speed;
         stopDist = 14;
-      } else if (now > cooldownMouseFollowUntil) {
+      } else if (!isMobile && now > cooldownMouseFollowUntil) {
         if (watchTarget) {
           targetX = watchTarget.x;
           targetY = watchTarget.y;
@@ -410,7 +428,7 @@ export default function NekoCat() {
       if (distance < speed || distance < stopDist) {
         if (wanderTarget) {
           wanderTarget = null;
-          idleTime = 12;
+          idleTime = 10;
         }
         runIdle();
         return;
@@ -431,15 +449,15 @@ export default function NekoCat() {
       direction += diffX / distance < -0.5 ? "E" : "";
       setSprite(direction || "idle", frameCount);
 
-      nekoPosX -= (diffX / distance) * speed;
-      nekoPosY -= (diffY / distance) * speed;
-
-      nekoPosX = Math.min(Math.max(20, nekoPosX), window.innerWidth - 20);
-      nekoPosY = Math.min(Math.max(40, nekoPosY), window.innerHeight - 20);
+      [nekoPosX, nekoPosY] = clamp(
+        nekoPosX - (diffX / distance) * speed,
+        nekoPosY - (diffY / distance) * speed
+      );
       applyPos();
     };
 
     const onMouseMove = (e) => {
+      if (isMobile) return;
       hasMoved = true;
       mousePosX = e.clientX;
       mousePosY = e.clientY;
@@ -450,7 +468,7 @@ export default function NekoCat() {
     };
 
     const onWatch = (e) => {
-      if (!e.detail) return;
+      if (!e.detail || isMobile) return;
       watchTarget = e.detail;
       if (e.detail.source === "card" && Date.now() > cooldownMouseFollowUntil) {
         alertTicks = 4;
@@ -462,8 +480,7 @@ export default function NekoCat() {
     };
 
     const onResize = () => {
-      nekoPosX = Math.min(Math.max(20, nekoPosX), window.innerWidth - 20);
-      nekoPosY = Math.min(Math.max(40, nekoPosY), window.innerHeight - 20);
+      [nekoPosX, nekoPosY] = clamp(nekoPosX, nekoPosY);
       applyPos();
     };
 
@@ -489,9 +506,7 @@ export default function NekoCat() {
       window.removeEventListener("neko:celebrate", onKonami);
       window.removeEventListener("resize", onResize);
     };
-  }, [enabled, isMobile, reducedMotion]);
-
-  if (isMobile) return null;
+  }, [enabled, isMobile, reducedMotion, tileSize, half]);
 
   const handleKeyDown = (e) => {
     if (e.key === "Enter" || e.key === " ") {
@@ -508,20 +523,24 @@ export default function NekoCat() {
           id="oneko"
           data-testid="neko-cat"
           data-reduced={reducedMotion ? "true" : "false"}
+          data-size={tileSize}
           role="button"
           tabIndex={0}
-          aria-label="Pet or boop the cat companion"
-          title="Hover to pet · click for zoomies, nap, or grooming"
+          aria-label="Pet or tap the cat companion"
+          title="Hover to pet · click/tap for zoomies, nap, or grooming"
           className={`neko-companion${reducedMotion ? " is-reduced" : ""}${
             celebrating ? " is-celebrating" : ""
           }`}
-          onPointerEnter={() => apiRef.current?.hover()}
+          style={{ width: `${tileSize}px`, height: `${tileSize}px` }}
+          onPointerEnter={(e) => {
+            if (e.pointerType === "mouse") apiRef.current?.hover();
+          }}
           onClick={() => apiRef.current?.click()}
           onKeyDown={handleKeyDown}
         >
           {bubble && (
             <span
-              className={`neko-bubble${bubble.flipX ? " is-flip-x" : ""}`}
+              className={`neko-bubble align-${bubble.align}`}
               data-testid="neko-bubble"
               aria-live="polite"
             >
@@ -531,7 +550,12 @@ export default function NekoCat() {
           <span
             ref={spriteRef}
             className={`neko-companion-sprite${hopping ? " is-hopping" : ""}`}
-            style={{ backgroundImage: `url(${SPRITE_SHEET_URL})` }}
+            style={{
+              width: `${tileSize}px`,
+              height: `${tileSize}px`,
+              backgroundImage: `url(${SPRITE_SHEET_URL})`,
+              backgroundSize: `${tileSize * 8}px ${tileSize * 4}px`,
+            }}
             aria-hidden="true"
           />
         </div>
