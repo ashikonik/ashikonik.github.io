@@ -1636,6 +1636,9 @@ main.page:focus {
   z-index: var(--z-toast);
   white-space: nowrap;
 }
+.easter-toast .term-sigil {
+  color: #f0a48a;
+}
 
 .footer-links {
   display: flex;
@@ -2060,7 +2063,9 @@ main.page:focus {
 .loading {
   display: flex;
   justify-content: center;
-  padding: var(--space-4xl) var(--space-lg);
+  padding: calc(var(--nav-height) + var(--space-4xl)) var(--space-lg) var(--space-4xl);
+  min-height: 70vh;
+  align-items: flex-start;
 }
 .loading-panel {
   width: 100%;
@@ -2094,17 +2099,17 @@ main.page:focus {
 .loading-bar-fill {
   position: absolute;
   inset: 0 auto 0 0;
-  width: 42%;
+  width: 38%;
   border-radius: var(--radius-pill);
   background: var(--teal);
-  animation: packet-transit 1.15s var(--ease-in-out) infinite;
+  animation: packet-transit 0.95s var(--ease-in-out) infinite alternate;
 }
 @keyframes packet-transit {
   0% {
-    transform: translateX(-105%);
+    transform: translateX(0%);
   }
   100% {
-    transform: translateX(250%);
+    transform: translateX(163%);
   }
 }
 .loading-caption {
